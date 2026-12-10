@@ -70,7 +70,7 @@ class AkunFragment : Fragment() {
         // 💡 BARU: SimpleAdapter memasangkan key Map (from) ke id View (to) secara berurutan
         val menuAdapter = SimpleAdapter(
             requireContext(),
-            menuAkun,                                                   // data
+            menuAkun,                                                    // data
             R.layout.item_menu_akun,                                    // layout 1 baris
             arrayOf("ikon", "judul", "keterangan"),                     // from: key di Map
             intArrayOf(R.id.ivIkon, R.id.tvJudul, R.id.tvKeterangan)    // to: id view

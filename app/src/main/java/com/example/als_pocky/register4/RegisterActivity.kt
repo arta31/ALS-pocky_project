@@ -1,12 +1,15 @@
 package com.example.als_pocky.register4
 
-import android.os.Bundle
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import com.example.als_pocky.R
-import com.example.als_pocky.databinding.ActivityRegisterBinding
 import android.content.Intent
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.als_pocky.R
+import com.example.als_pocky.data7.api.SupabaseApiClient
+import com.example.als_pocky.data7.model.UserModel
+import com.example.als_pocky.databinding.ActivityRegisterBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -50,24 +53,48 @@ class RegisterActivity : AppCompatActivity() {
                 password.length < 6 ->
                     tampilkanError("Password minimal 6 karakter.")
 
-                else -> {
-                    // Simpan seluruh data registrasi ke SharedPreferences "register_pref"
-                    // (terpisah dari "user_pref" agar tidak terhapus saat logout)
-                    val registerPref = getSharedPreferences("register_pref", MODE_PRIVATE)
-                    val editor = registerPref.edit()
-                    editor.putString("nama", nama)
-                    editor.putString("email", email)
-                    editor.putString("username", username)
-                    editor.putString("password", password)
-                    editor.apply()
-
-                    // Tampilkan halaman informasi "Registrasi Berhasil"
-                    startActivity(Intent(this, RegisterSuccessActivity::class.java))
-                    finish()
-                }
+                else -> simpanKeSupabase(UserModel(
+                    nama = nama, email = email, username = username, password = password
+                ))
             }
         }
     }
+
+    // INSERT ke tabel users di Supabase (POST /users)
+    private fun simpanKeSupabase(user: UserModel) {
+        binding.btnRegistrasi.isEnabled = false
+        binding.btnRegistrasi.text = "Menyimpan..."
+
+        // 💡 BARU: lifecycleScope.launch -> request jaringan jalan di coroutine, UI tidak macet
+        lifecycleScope.launch {
+            try {
+                val response = SupabaseApiClient.apiService.register(user)
+                when {
+                    // 201 Created -> data masuk ke tabel users
+                    response.isSuccessful -> {
+                        val intent = Intent(this@RegisterActivity, RegisterSuccessActivity::class.java)
+                        intent.putExtra("NAMA", user.nama)
+                        intent.putExtra("EMAIL", user.email)
+                        intent.putExtra("USERNAME", user.username)
+                        startActivity(intent)
+                        finish()
+                    }
+                    // 409 Conflict -> username/email sudah ada (kolom UNIQUE)
+                    response.code() == 409 ->
+                        tampilkanError("Username atau email sudah terdaftar.")
+
+                    else ->
+                        tampilkanError("Registrasi gagal (kode ${response.code()}).")
+                }
+            } catch (e: Exception) {
+                tampilkanError("Tidak dapat terhubung ke server. Periksa koneksi internet.")
+            } finally {
+                binding.btnRegistrasi.isEnabled = true
+                binding.btnRegistrasi.text = "Registrasi"
+            }
+        }
+    }
+
     private fun tampilkanError(pesan: String) {
         MaterialAlertDialogBuilder(this)
             .setTitle("Registrasi Gagal")

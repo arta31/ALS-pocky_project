@@ -16,11 +16,10 @@ class RegisterSuccessActivity : AppCompatActivity() {
         binding = ActivityRegisterSuccessBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Baca data yang baru disimpan untuk membuktikan data sudah tersimpan
-        val registerPref = getSharedPreferences("register_pref", MODE_PRIVATE)
-        binding.tvNama.text = registerPref.getString("nama", "-")
-        binding.tvEmail.text = registerPref.getString("email", "-")
-        binding.tvUsername.text = "@" + registerPref.getString("username", "-")
+        // Data akun yang baru masuk ke tabel users (dikirim dari RegisterActivity)
+        binding.tvNama.text = intent.getStringExtra("NAMA") ?: "-"
+        binding.tvEmail.text = intent.getStringExtra("EMAIL") ?: "-"
+        binding.tvUsername.text = "@" + (intent.getStringExtra("USERNAME") ?: "-")
 
         binding.btnKeLogin.setOnClickListener { kembaliKeLogin() }
 

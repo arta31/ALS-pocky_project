@@ -13,6 +13,9 @@ mpandroidchart = "v3.1.0"
 # Progres 6 (P11): RecyclerView & DotsIndicator onboarding
 recyclerview = "1.3.2"
 dotsindicator = "5.1.0"
+# Progres 7 (P13): Supabase REST API lewat Retrofit
+retrofit = "2.9.0"
+coroutines = "1.7.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -30,6 +33,11 @@ mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", versio
 # Progres 6 (P11)
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 dotsindicator = { group = "com.tbuonomo", name = "dotsindicator", version.ref = "dotsindicator" }
+
+# Progres 7 (P13)
+retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

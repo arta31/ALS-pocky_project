@@ -49,6 +49,10 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     // Progres 6 (P11): titik indikator halaman onboarding (github.com/tommybuonomo/dotsindicator)
     implementation(libs.dotsindicator)
+    // Progres 7 (P13): Retrofit + Gson + Coroutines untuk Supabase REST API
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
