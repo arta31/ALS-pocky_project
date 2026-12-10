@@ -78,7 +78,7 @@ class FormKebunActivity : AppCompatActivity() {
                 val response = if (kebunId == -1L) {
                     SupabaseApiClient.apiService.tambahKebun(kebun)              // CREATE (POST)
                 } else {
-                    SupabaseApiClient.apiService.updateKebun("eq.$kebunId", kebun) // UPDATE (PATCH)
+                    SupabaseApiClient.apiService.updateKebun("eq.$kebunId", "eq.$userId", kebun) // UPDATE (PATCH)
                 }
 
                 if (response.isSuccessful) {

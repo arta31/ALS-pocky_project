@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.als_pocky.R
 import com.example.als_pocky.databinding.FragmentDanaBinding
 import com.example.als_pocky.riwayat3.RiwayatFragment
@@ -22,6 +23,8 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -51,8 +54,20 @@ class DanaFragment : Fragment() {
             setDisplayShowTitleEnabled(true)
         }
 
-        // Data diambil dari riwayat panen yang sudah tersimpan permanen
-        val transaksi = RiwayatFragment.bacaTransaksi()
+        // Progres 7: data diambil dari tabel panen (Supabase)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                tampilkanData(RiwayatFragment.muatTransaksi(requireContext()))
+            } catch (e: CancellationException) {
+                throw e   // pindah menu -> request dibatalkan, jangan sentuh tampilan
+            } catch (e: Exception) {
+                binding.cardKosong.visibility = View.VISIBLE
+                binding.layoutGrafik.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun tampilkanData(transaksi: List<RiwayatFragment.Transaksi>) {
         if (transaksi.isEmpty()) {
             binding.cardKosong.visibility = View.VISIBLE
             binding.layoutGrafik.visibility = View.GONE
@@ -138,7 +153,7 @@ class DanaFragment : Fragment() {
 
     // ===== BAR CHART: pendapatan per panen =====
     private fun tampilkanBarChart(transaksi: List<RiwayatFragment.Transaksi>) {
-        // teksRiwayat urut terbaru dulu -> ambil 7 terbaru lalu balik agar kiri = paling lama
+        // data panen urut terbaru dulu -> ambil 7 terbaru lalu balik agar kiri = paling lama
         val terakhir = transaksi.take(7).reversed()
         val entries = terakhir.mapIndexed { i, t -> BarEntry(i.toFloat(), t.nilai.toFloat()) }
         val formatTanggal = DateTimeFormatter.ofPattern("d/M", localeId)

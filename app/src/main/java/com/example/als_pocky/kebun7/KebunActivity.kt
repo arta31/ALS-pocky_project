@@ -93,7 +93,7 @@ class KebunActivity : AppCompatActivity() {
     private fun hapusKebun(kebun: KebunModel) {
         lifecycleScope.launch {
             try {
-                val response = SupabaseApiClient.apiService.hapusKebun("eq.${kebun.id}")
+                val response = SupabaseApiClient.apiService.hapusKebun("eq.${kebun.id}", "eq.$userId")
                 if (response.isSuccessful) {
                     Toast.makeText(this@KebunActivity, "Kebun dihapus", Toast.LENGTH_SHORT).show()
                     loadKebun()

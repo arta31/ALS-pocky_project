@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.als_pocky.R
 import com.example.als_pocky.base3.BaseActivity
@@ -24,6 +25,10 @@ import com.example.als_pocky.onboarding6.OnboardingActivity
 import com.example.als_pocky.profile2.ProfileActivity
 import com.example.als_pocky.riwayat3.RiwayatFragment
 import com.example.als_pocky.web1.HargaSawitWebActivity
+import com.example.als_pocky.kebun7.KebunActivity
+import com.example.als_pocky.data7.api.SupabaseApiClient
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class BerandaFragment : Fragment() {
 
@@ -127,30 +132,8 @@ class BerandaFragment : Fragment() {
 //        }
 
         // Progres 6 (P11): Grid Menu Cepat pakai RecyclerView + GridLayoutManager
-        val menuList = listOf(
-            MenuBeranda(R.drawable.ic_add, "Input Panen", "Catat hasil panen",
-                R.drawable.bg_icon_tile, R.color.primary_500),
-            MenuBeranda(R.drawable.ic_trending_up, "Harga Sawit", "Cek harga TBS",
-                R.drawable.bg_icon_tile_gold, R.color.accent_gold_dark),
-            MenuBeranda(R.drawable.ic_nav_riwayat, "Riwayat", "Kalender & transaksi",
-                R.drawable.bg_icon_tile, R.color.primary_500),
-            MenuBeranda(R.drawable.ic_nav_dana, "Dana", "Grafik bagi hasil",
-                R.drawable.bg_icon_tile_gold, R.color.accent_gold_dark)
-        )
-
-        val menuAdapter = MenuBerandaAdapter(menuList) { menu ->
-            when (menu.judul) {
-                "Input Panen" -> (requireActivity() as BaseActivity).bukaMenu(R.id.nav_panen)
-                "Harga Sawit" -> startActivity(Intent(requireContext(), HargaSawitWebActivity::class.java))
-                "Riwayat" -> (requireActivity() as BaseActivity).bukaMenu(R.id.nav_riwayat)
-                "Dana" -> (requireActivity() as BaseActivity).bukaMenu(R.id.nav_dana)
-            }
-        }
-
-        binding.rvMenu.apply {
-            layoutManager = GridLayoutManager(requireContext(), 2)   // 2 kolom
-            adapter = menuAdapter
-        }
+        binding.rvMenu.layoutManager = GridLayoutManager(requireContext(), 2)   // 2 kolom
+        pasangMenu(null)
 
         // "Lihat semua" -> pindah ke menu Riwayat
         binding.tvLihatSemua.setOnClickListener {
@@ -158,22 +141,77 @@ class BerandaFragment : Fragment() {
         }
     }
 
+    // Progres 7: "Kebun Saya" jadi menu pertama karena panen wajib tercatat di kebun.
+    // Dana dikeluarkan dari grid karena sudah ada di bottom nav.
+    // jumlahKebun = null -> belum dimuat dari Supabase
+    private fun pasangMenu(jumlahKebun: Int?) {
+        val ketKebun = when (jumlahKebun) {
+            null -> "Kelola kebun sawit"
+            0 -> "Belum ada, tambah dulu"
+            else -> "$jumlahKebun kebun terdaftar"
+        }
+        val menuList = listOf(
+            MenuBeranda(R.drawable.ic_nav_panen, "Kebun Saya", ketKebun,
+                R.drawable.bg_icon_tile_gold, R.color.accent_gold_dark),
+            MenuBeranda(R.drawable.ic_add, "Input Panen", "Catat hasil panen",
+                R.drawable.bg_icon_tile, R.color.primary_500),
+            MenuBeranda(R.drawable.ic_trending_up, "Harga Sawit", "Cek harga TBS",
+                R.drawable.bg_icon_tile_gold, R.color.accent_gold_dark),
+            MenuBeranda(R.drawable.ic_nav_riwayat, "Riwayat", "Kalender & transaksi",
+                R.drawable.bg_icon_tile, R.color.primary_500)
+        )
+
+        binding.rvMenu.adapter = MenuBerandaAdapter(menuList) { menu ->
+            when (menu.judul) {
+                "Kebun Saya" -> startActivity(Intent(requireContext(), KebunActivity::class.java))
+                "Input Panen" -> (requireActivity() as BaseActivity).bukaMenu(R.id.nav_panen)
+                "Harga Sawit" -> startActivity(Intent(requireContext(), HargaSawitWebActivity::class.java))
+                "Riwayat" -> (requireActivity() as BaseActivity).bukaMenu(R.id.nav_riwayat)
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        val riwayat = RiwayatFragment.teksRiwayat
-        if (riwayat.isNotEmpty()) {
-            // Setiap transaksi dipisah baris kosong, terbaru di paling atas
-            val daftar = riwayat.split("\n\n")
-            binding.tvJumlahTransaksi.text = "${daftar.size} transaksi panen tercatat"
+        // Progres 7: transaksi terakhir diambil dari tabel panen (Supabase)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val daftar = RiwayatFragment.muatTransaksi(requireContext())
+                val userId = requireContext().getSharedPreferences("user_pref", MODE_PRIVATE).getLong("user_id", 0L)
+                val jumlahKebun = SupabaseApiClient.apiService.getKebun("eq.$userId").size
+                pasangMenu(jumlahKebun)
 
-            // Format 1 transaksi: "Panen 100 Kg  •  Rp 250.000  •  22 Okt 2026, 18.30"
-            val bagian = daftar.first().split("  •  ")
-            binding.tvJudulTerakhir.text = bagian[0]
-            binding.tvNominalTerakhir.text = bagian.getOrElse(1) { "" }
-            binding.tvTanggalTerakhir.text = bagian.getOrElse(2) { "Hari ini" }
+                // Kartu saldo: total semua panen akun ini, dibagi sesuai aturan bagi hasil
+                // (akun baru = belum ada panen = Rp 0)
+                val total = daftar.sumOf { it.nilai }
+                val rupiah = java.text.NumberFormat.getInstance(java.util.Locale("id", "ID"))
+                binding.tvTotalDana.text = "Rp ${rupiah.format(total)}"
+                binding.tvDanaRumahTangga.text = "Rp ${rupiah.format((total * 0.75).toLong())}"
+                binding.tvDanaKebun.text = "Rp ${rupiah.format((total * 0.25).toLong())}"   // pupuk 15% + racun 10%
 
-            binding.tvIsiRiwayat.visibility = View.GONE
-            binding.layoutTerakhir.visibility = View.VISIBLE
+                if (daftar.isNotEmpty()) {
+                    val terakhir = daftar.first()   // urut tanggal terbaru di atas
+                    binding.tvJumlahTransaksi.text = "${daftar.size} transaksi panen tercatat"
+                    binding.tvJudulTerakhir.text = terakhir.judul
+                    binding.tvNominalTerakhir.text = terakhir.nominal
+                    binding.tvTanggalTerakhir.text = terakhir.tanggalTeks.ifEmpty { "Hari ini" }
+                    binding.tvIsiRiwayat.visibility = View.GONE
+                    binding.layoutTerakhir.visibility = View.VISIBLE
+                } else {
+                    binding.tvJumlahTransaksi.text = "Belum ada transaksi panen"
+                    // Petunjuk langkah berikutnya sesuai kondisi akun
+                    binding.tvIsiRiwayat.text = if (jumlahKebun == 0)
+                        "Belum ada kebun.\nTambahkan kebun dulu lewat menu Kebun Saya,\nlalu catat panen dengan tombol +."
+                    else
+                        "Belum ada transaksi.\nTekan tombol + untuk mencatat panen."
+                    binding.tvIsiRiwayat.visibility = View.VISIBLE
+                    binding.layoutTerakhir.visibility = View.GONE
+                }
+            } catch (e: CancellationException) {
+                throw e   // pindah menu -> request dibatalkan, jangan sentuh tampilan
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal memuat transaksi terakhir", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

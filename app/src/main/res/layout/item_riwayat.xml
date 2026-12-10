@@ -53,6 +53,19 @@
             android:textColor="@color/primary_500"
             android:textSize="14sp"
             android:textStyle="bold" />
+
+        <!-- Titik tiga = menu Edit/Hapus; berubah jadi gembok kalau transaksi terkunci -->
+        <ImageButton
+            android:id="@+id/btnAksi"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Menu transaksi"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_more_vert"
+            app:tint="@color/neutral_500" />
     </LinearLayout>
 
     <View
