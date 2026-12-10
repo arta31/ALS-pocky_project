@@ -15,6 +15,7 @@ import com.example.als_pocky.profile2.ProfileActivity
 import android.widget.SimpleAdapter
 import com.example.als_pocky.R
 import com.example.als_pocky.onboarding6.OnboardingActivity
+import com.example.als_pocky.kebun7.KebunActivity
 
 class AkunFragment : Fragment() {
 
@@ -61,6 +62,7 @@ class AkunFragment : Fragment() {
         // Progres 6 (P11): menu Akun pakai ListView + SimpleAdapter
         // 1 Map = 1 baris menu (key -> isi)
         val menuAkun = listOf(
+            mapOf("ikon" to R.drawable.ic_nav_panen, "judul" to "Kebun Saya", "keterangan" to "Kelola data kebun sawit"),
             mapOf("ikon" to R.drawable.ic_nav_akun, "judul" to "Profil Developer", "keterangan" to "Biodata pembuat aplikasi"),
             mapOf("ikon" to R.drawable.ic_info, "judul" to "Panduan Aplikasi", "keterangan" to "Lihat lagi pengenalan fitur"),
             mapOf("ikon" to R.drawable.ic_settings, "judul" to "Pengaturan", "keterangan" to "Atur preferensi aplikasi"),
@@ -80,10 +82,11 @@ class AkunFragment : Fragment() {
         // Klik baris menu berdasarkan posisinya (0 = paling atas)
         binding.lvMenuAkun.setOnItemClickListener { _, _, position, _ ->
             when (position) {
-                0 -> startActivity(Intent(requireContext(), ProfileActivity::class.java))
-                1 -> startActivity(Intent(requireContext(), OnboardingActivity::class.java))
-                2 -> Toast.makeText(requireContext(), "Pengaturan", Toast.LENGTH_SHORT).show()
-                3 -> Toast.makeText(requireContext(), "SEMAWIT v1.0", Toast.LENGTH_SHORT).show()
+                0 -> startActivity(Intent(requireContext(), KebunActivity::class.java))
+                1 -> startActivity(Intent(requireContext(), ProfileActivity::class.java))
+                2 -> startActivity(Intent(requireContext(), OnboardingActivity::class.java))
+                3 -> Toast.makeText(requireContext(), "Pengaturan", Toast.LENGTH_SHORT).show()
+                4 -> Toast.makeText(requireContext(), "SEMAWIT v1.0", Toast.LENGTH_SHORT).show()
             }
         }
 

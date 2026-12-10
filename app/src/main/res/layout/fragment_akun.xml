@@ -109,11 +109,11 @@
 
                     <!-- Progres 6 (P11): daftar menu pakai ListView + SimpleAdapter -->
                     <!-- ListView di dalam NestedScrollView hanya mengukur 1 baris,
-                         jadi tingginya ditetapkan: 4 item x 68dp + 3 garis x 1dp = 275dp -->
+                         jadi tingginya ditetapkan: 5 item x 68dp + 4 garis x 1dp = 344dp -->
                     <ListView
                         android:id="@+id/lvMenuAkun"
                         android:layout_width="match_parent"
-                        android:layout_height="275dp"
+                        android:layout_height="344dp"
                         android:divider="@color/neutral_200"
                         android:dividerHeight="1dp"
                         android:scrollbars="none" />

@@ -1,10 +1,13 @@
 package com.example.als_pocky.data7.api
 
+import com.example.als_pocky.data7.model.KebunModel
 import com.example.als_pocky.data7.model.UserModel
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Query
 
@@ -25,4 +28,29 @@ interface SupabaseApiService {
     @Headers("Accept-Profile: semawit")
     @GET("users")
     suspend fun getUserByUsername(@Query("username") username: String): List<UserModel>
+
+    // ===== KEBUN (CRUD) =====
+
+    // READ: GET /kebun?user_id=eq.1&order=id.desc -> hanya kebun milik user yang login
+    @Headers("Accept-Profile: semawit")
+    @GET("kebun")
+    suspend fun getKebun(
+        @Query("user_id") userId: String,
+        @Query("order") order: String = "id.desc"
+    ): List<KebunModel>
+
+    // CREATE: POST /kebun -> 201 Created
+    @Headers("Content-Profile: semawit")
+    @POST("kebun")
+    suspend fun tambahKebun(@Body kebun: KebunModel): Response<Void>
+
+    // UPDATE: PATCH /kebun?id=eq.5 -> 204 No Content
+    @Headers("Content-Profile: semawit")
+    @PATCH("kebun")
+    suspend fun updateKebun(@Query("id") id: String, @Body kebun: KebunModel): Response<Void>
+
+    // DELETE: DELETE /kebun?id=eq.5 -> 204 No Content
+    @Headers("Content-Profile: semawit")
+    @DELETE("kebun")
+    suspend fun hapusKebun(@Query("id") id: String): Response<Void>
 }

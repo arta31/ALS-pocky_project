@@ -95,6 +95,14 @@
             android:name=".onboarding6.OnboardingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Progres 7 (P13): CRUD Kebun ke Supabase -->
+        <activity
+            android:name=".kebun7.KebunActivity"
+            android:exported="false" />
+        <activity
+            android:name=".kebun7.FormKebunActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
