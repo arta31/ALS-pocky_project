@@ -57,10 +57,23 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Progres 8 (P14): buka QR kebun -->
+        <ImageButton
+            android:id="@+id/btnQr"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_icon_tile_gold"
+            android:contentDescription="QR kebun"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_qr"
+            app:tint="@color/accent_gold_dark" />
+
         <ImageButton
             android:id="@+id/btnEdit"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_icon_tile"
             android:contentDescription="Edit kebun"
             android:padding="10dp"

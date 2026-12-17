@@ -16,6 +16,8 @@ dotsindicator = "5.1.0"
 # Progres 7 (P13): Supabase REST API lewat Retrofit
 retrofit = "2.9.0"
 coroutines = "1.7.3"
+# Progres 8 (P14): QR Code & Kamera
+zxing = "3.5.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -38,6 +40,9 @@ dotsindicator = { group = "com.tbuonomo", name = "dotsindicator", version.ref = 
 retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+
+# Progres 8 (P14)
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

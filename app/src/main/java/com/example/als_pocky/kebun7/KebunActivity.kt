@@ -11,6 +11,7 @@ import com.example.als_pocky.R
 import com.example.als_pocky.data7.api.SupabaseApiClient
 import com.example.als_pocky.data7.model.KebunModel
 import com.example.als_pocky.databinding.ActivityKebunBinding
+import com.example.als_pocky.kamera8.QrKebunActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -58,7 +59,8 @@ class KebunActivity : AppCompatActivity() {
                 binding.rvKebun.adapter = KebunAdapter(
                     daftar,
                     onEdit = { kebun -> bukaFormEdit(kebun) },
-                    onHapus = { kebun -> konfirmasiHapus(kebun) }
+                    onHapus = { kebun -> konfirmasiHapus(kebun) },
+                    onQr = { kebun -> bukaQr(kebun) }
                 )
                 binding.tvJumlah.text = "${daftar.size} kebun terdaftar"
                 binding.tvKosong.visibility = if (daftar.isEmpty()) View.VISIBLE else View.GONE
@@ -77,6 +79,15 @@ class KebunActivity : AppCompatActivity() {
         intent.putExtra(FormKebunActivity.EXTRA_LOKASI, kebun.lokasi)
         intent.putExtra(FormKebunActivity.EXTRA_LUAS, kebun.luas_ha)
         intent.putExtra(FormKebunActivity.EXTRA_POHON, kebun.jumlah_pohon)
+        startActivity(intent)
+    }
+
+    // Progres 8 (P14): tampilkan QR kebun yang dipilih
+    private fun bukaQr(kebun: KebunModel) {
+        val intent = Intent(this, QrKebunActivity::class.java)
+        intent.putExtra(QrKebunActivity.EXTRA_ID, kebun.id)
+        intent.putExtra(QrKebunActivity.EXTRA_NAMA, kebun.nama_kebun)
+        intent.putExtra(QrKebunActivity.EXTRA_LOKASI, kebun.lokasi)
         startActivity(intent)
     }
 

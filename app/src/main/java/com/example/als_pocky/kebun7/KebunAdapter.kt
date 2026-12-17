@@ -12,7 +12,8 @@ import com.example.als_pocky.databinding.ItemKebunBinding
 class KebunAdapter(
     private val items: List<KebunModel>,
     private val onEdit: (KebunModel) -> Unit,
-    private val onHapus: (KebunModel) -> Unit
+    private val onHapus: (KebunModel) -> Unit,
+    private val onQr: (KebunModel) -> Unit       // Progres 8 (P14): tombol QR kebun
 ) : RecyclerView.Adapter<KebunAdapter.KebunViewHolder>() {
 
     inner class KebunViewHolder(val binding: ItemKebunBinding) : RecyclerView.ViewHolder(binding.root)
@@ -30,6 +31,7 @@ class KebunAdapter(
 
         holder.binding.btnEdit.setOnClickListener { onEdit(item) }
         holder.binding.btnHapus.setOnClickListener { onHapus(item) }
+        holder.binding.btnQr.setOnClickListener { onQr(item) }
         // Klik kartu juga membuka form edit
         holder.binding.root.setOnClickListener { onEdit(item) }
     }

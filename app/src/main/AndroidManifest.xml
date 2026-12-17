@@ -103,6 +103,10 @@
             android:name=".kebun7.FormKebunActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Progres 8 (P14): QR Kebun -->
+        <activity
+            android:name=".kamera8.QrKebunActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
