@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bingkai area scan (sesuai modul, warna disesuaikan aksen SEMAWIT) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <stroke android:width="3dp" android:color="@color/accent_gold" />
+    <corners android:radius="16dp" />
+    <solid android:color="#00000000" />
+</shape>

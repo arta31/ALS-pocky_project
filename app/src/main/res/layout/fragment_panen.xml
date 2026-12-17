@@ -89,18 +89,37 @@
                 android:layout_marginTop="24dp"
                 android:text="Kebun" />
 
-            <FrameLayout
+            <!-- Spinner kebun + tombol Scan QR (Progres 8) -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_icon_tile"
-                android:paddingHorizontal="8dp">
+                android:orientation="horizontal">
 
-                <Spinner
-                    android:id="@+id/spKebun"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-            </FrameLayout>
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_icon_tile"
+                    android:paddingHorizontal="8dp">
+
+                    <Spinner
+                        android:id="@+id/spKebun"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanKebun"
+                    style="@style/Semawit.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Scan QR"
+                    app:icon="@drawable/ic_qr" />
+            </LinearLayout>
 
             <!-- Muncul kalau user belum punya kebun; diklik -> Kebun Saya -->
             <TextView

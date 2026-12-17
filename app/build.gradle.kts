@@ -55,6 +55,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // Progres 8 (P14): ZXing untuk membuat QR Code kebun
     implementation(libs.zxing.core)
+    // Progres 8 (P14): CameraX + ML Kit untuk scan QR kebun
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.barcode.scanning)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

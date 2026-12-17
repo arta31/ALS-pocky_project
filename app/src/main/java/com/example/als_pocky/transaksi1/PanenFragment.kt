@@ -1,5 +1,6 @@
 package com.example.als_pocky.transaksi1
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -17,6 +19,7 @@ import com.example.als_pocky.data7.api.SupabaseApiClient
 import com.example.als_pocky.data7.model.KebunModel
 import com.example.als_pocky.data7.model.PanenModel
 import com.example.als_pocky.databinding.FragmentPanenBinding
+import com.example.als_pocky.kamera8.ScanKebunActivity
 import com.example.als_pocky.kebun7.KebunActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
@@ -34,6 +37,17 @@ class PanenFragment : Fragment() {
 
     private var daftarKebun = listOf<KebunModel>()
     private var userId = 0L
+    private var kebunHasilScan: Long? = null   // Progres 8: id kebun dari scan QR
+
+    // Progres 8 (P14): menerima id kebun dari ScanKebunActivity
+    // (pola sama dengan cameraLauncher di modul, ditambah membaca result.data)
+    private val scanLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val kebunId = result.data?.getLongExtra(ScanKebunActivity.EXTRA_KEBUN_ID, -1L) ?: -1L
+            kebunHasilScan = kebunId
+            pilihKebunHasilScan()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -61,6 +75,11 @@ class PanenFragment : Fragment() {
 
         binding.tvInfoKebun.setOnClickListener {
             startActivity(Intent(requireContext(), KebunActivity::class.java))
+        }
+
+        // Progres 8 (P14): buka kamera untuk scan QR kebun
+        binding.btnScanKebun.setOnClickListener {
+            scanLauncher.launch(Intent(requireContext(), ScanKebunActivity::class.java))
         }
 
         binding.btnHitungBagi.setOnClickListener {
@@ -100,6 +119,9 @@ class PanenFragment : Fragment() {
     // Isi pilihan kebun dari tabel kebun (GET /kebun?user_id=eq.x)
     private fun muatKebun() {
         viewLifecycleOwner.lifecycleScope.launch {
+            // Ingat kebun yang sedang terpilih supaya tidak ter-reset saat daftar dimuat ulang
+            val posisiLama = binding.spKebun.selectedItemPosition
+            val kebunTerpilih = if (posisiLama > 0) daftarKebun.getOrNull(posisiLama - 1)?.id else null
             try {
                 daftarKebun = SupabaseApiClient.apiService.getKebun("eq.$userId")
             } catch (e: CancellationException) {
@@ -115,7 +137,25 @@ class PanenFragment : Fragment() {
             )
             // Info langsung di form kalau belum ada kebun
             binding.tvInfoKebun.visibility = if (daftarKebun.isEmpty()) View.VISIBLE else View.GONE
+            // Kembalikan pilihan sebelumnya, lalu pasang hasil scan (kalau ada)
+            val posisiBaru = daftarKebun.indexOfFirst { it.id == kebunTerpilih }
+            if (posisiBaru >= 0) binding.spKebun.setSelection(posisiBaru + 1)
+            pilihKebunHasilScan()
         }
+    }
+
+    // Pilih kebun di Spinner sesuai id hasil scan; hanya kebun milik user yang login
+    private fun pilihKebunHasilScan() {
+        val kebunId = kebunHasilScan ?: return
+        if (daftarKebun.isEmpty()) return   // tunggu daftar kebun selesai dimuat
+        val posisi = daftarKebun.indexOfFirst { it.id == kebunId }
+        if (posisi >= 0) {
+            binding.spKebun.setSelection(posisi + 1)   // +1 karena posisi 0 = "Pilih kebun"
+            Toast.makeText(requireContext(), "Kebun ${daftarKebun[posisi].nama_kebun} dipilih", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(requireContext(), "QR bukan kebun milikmu", Toast.LENGTH_SHORT).show()
+        }
+        kebunHasilScan = null
     }
 
     // CREATE: POST /panen, lalu buka halaman Hasil Bagi

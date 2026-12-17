@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Progres 8 (P14): kamera untuk scan QR & foto nota -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:allowBackup="true"
@@ -106,6 +109,9 @@
         <!-- Progres 8 (P14): QR Kebun -->
         <activity
             android:name=".kamera8.QrKebunActivity"
+            android:exported="false" />
+        <activity
+            android:name=".kamera8.ScanKebunActivity"
             android:exported="false" />
     </application>
 
