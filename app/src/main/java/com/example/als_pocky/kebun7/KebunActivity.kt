@@ -2,6 +2,7 @@ package com.example.als_pocky.kebun7
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import com.example.als_pocky.data7.model.KebunModel
 import com.example.als_pocky.databinding.ActivityKebunBinding
 import com.example.als_pocky.kamera8.QrKebunActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 // Kebun Saya: READ (daftar) + DELETE (hapus), tombol ke form CREATE / UPDATE
@@ -106,7 +108,12 @@ class KebunActivity : AppCompatActivity() {
             try {
                 val response = SupabaseApiClient.apiService.hapusKebun("eq.${kebun.id}", "eq.$userId")
                 if (response.isSuccessful) {
-                    Toast.makeText(this@KebunActivity, "Kebun dihapus", Toast.LENGTH_SHORT).show()
+                    // Progres 9 (p15): Snackbar (materi P4) sebagai informasi ringkas setelah hapus
+                    Snackbar.make(binding.root, "Kebun ${kebun.nama_kebun} dihapus", Snackbar.LENGTH_SHORT)
+                        .setAction("Tutup") {
+                            Log.e("Info Snackbar", "Snackbar ditutup")
+                        }
+                        .show()
                     loadKebun()
                 } else {
                     Toast.makeText(this@KebunActivity, "Gagal menghapus (kode ${response.code()})", Toast.LENGTH_SHORT).show()

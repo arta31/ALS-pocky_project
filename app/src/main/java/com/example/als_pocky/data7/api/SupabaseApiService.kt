@@ -20,7 +20,7 @@ interface SupabaseApiService {
     // ===== USERS =====
 
     // Register: POST /users
-    // 💡 BARU: "Prefer: return=representation" -> Supabase mengembalikan baris yang baru dibuat (lengkap dengan id)
+    // BARU: "Prefer: return=representation" -> Supabase mengembalikan baris yang baru dibuat (lengkap dengan id)
     @Headers("Content-Profile: semawit", "Prefer: return=representation")
     @POST("users")
     suspend fun register(@Body user: UserModel): Response<List<UserModel>>
